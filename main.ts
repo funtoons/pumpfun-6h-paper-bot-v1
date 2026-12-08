@@ -33,7 +33,7 @@ const ENTRY_MAX_AGE_SEC = 600; // pump must happen within 10 minutes of create
 const ENTRY_MIN_BUYERS = 10; // distinct buyer wallets so far
 const ENTRY_MAX_SELL_SOL = 0.25; // cumulative sell volume so far: clean pump
 const ENTRY_MIN_REAL_SOL = 2; // real reserve floor so the size cap is usable
-const TARGET_STAKE = LAMPORTS_PER_SOL * 7n / 100n; // 0.30 SOL per coin
+const TARGET_STAKE = LAMPORTS_PER_SOL * 7n / 100n; // 0.07 SOL per coin, near the cap at entry
 const ADDON_MIN_RATIO = 0.95; // only scale in while price holds near entry
 const ADDON_MAX_HOLD_SEC = 600;
 const TAKE_PROFIT = 1.8; // mark value / cost
@@ -43,7 +43,7 @@ const TRAIL_DROP = 0.3; // sell when mark falls this far from its peak
 const TIME_EXIT_SEC = 900; // 15 minutes, then out whatever the mark
 const STALE_EXIT_SEC = 180;
 const SELL_SPIKE_SOL = 1.0; // sell volume in the last minute that ends a hold
-const SELL_SPIKE_WINDOW_SEC = 60; // no trade on the coin for 3 minutes and losing
+const SELL_SPIKE_WINDOW_SEC = 60;
 const BUY_SLIPPAGE_BPS = 1500;
 const SELL_SLIPPAGE_BPS = 3000;
 // Guardrail filler: the final window is 6 hours and the bar is 20 round
@@ -125,6 +125,7 @@ await runBot({
           const sol = Number(BigInt(e.quote_amount)) / 1e9;
           c.sellSol += sol;
           c.recentSells.push({ ts, sol });
+          while (c.recentSells.length > 0 && ts - c.recentSells[0].ts > SELL_SPIKE_WINDOW_SEC) c.recentSells.shift();
         }
       }
     }
